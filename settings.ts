@@ -60,7 +60,7 @@ export async function readBlock(device: HIDDevice, command: number, layer = 0) {
 
 async function writeBlock(device: HIDDevice, command: number, layer: number, bytes: Uint8Array) {
   if (isWired(device)) {
-    const [, request] = commandPairs[({1: 0x41, 2: 0x42, 3: 0x43, 4: 0x44} as Record<number, number>)[command]]
+    const [, request] = commandPairs[({1: 0x41, 2: 0x42, 3: 0x43, 4: 0x44, 9: 0x49} as Record<number, number>)[command]]
     await pause(20)
     await device.sendFeatureReport(6, wiredFrame(request, command === 1 ? layer : 0, command === 3 ? layer : 0, bytes.length, bytes))
     return
@@ -204,18 +204,61 @@ export async function inspectWired(device: HIDDevice) {
   return wiredRead(device, 0x84, 0, 0, 128)
 }
 
-export async function applyKeyColor(device: HIDDevice, cell: number, hex: string) {
-  if (!Number.isInteger(cell) || cell < 0 || cell >= 126 || cell === 90 ||
-      !/^#[0-9a-f]{6}$/i.test(hex)) throw new Error('Select a valid key and color.')
-  await readConfig(device)
-  const bytes = await readBlock(device, 0x42)
-  const expected = isWired(device) ? 512 : 504
-  if (bytes.length !== expected || bytes[380] !== 90 || bytes[381] !== 165) throw new Error('Invalid lighting sector.')
-  const sector = isWired(device) ? bytes.slice() : Uint8Array.from([...bytes, ...tail])
-  for (let plane = 0; plane < 3; plane++) sector[cell + plane * 126] = parseInt(hex.slice(1 + plane * 2, 3 + plane * 2), 16)
-  await writeBlock(device, 2, 0, sector)
-  const check = await readBlock(device, 0x42)
-  if (check.length !== expected || check.some((value, index) => value !== sector[index])) throw new Error('Per-key color readback differs.')
-  await applyConfig(device, {9: 1, 10: 21, 11: 32})
+const paletteTailKey = 'mk75-studio:palette-tail'
+
+export function patchPaletteColor(palette: Uint8Array, effect: number, hex: string, tail?: Uint8Array): Uint8Array {
+  if (!Number.isInteger(effect) || effect < 1 || effect > 18 || !/^#[0-9a-f]{6}$/i.test(hex)) {
+    throw new Error('Select a valid lighting effect and hex color.')
+  }
+  let output: Uint8Array
+  if (palette.length === 512) {
+    output = palette.slice()
+  } else if (palette.length === 490 && tail?.length === 22) {
+    output = Uint8Array.from([...palette, ...tail])
+  } else {
+    throw new Error('Connect via USB-C once to initialize custom palette colors.')
+  }
+  const base = effect * 21
+  output[base] = parseInt(hex.slice(1, 3), 16)
+  output[base + 1] = parseInt(hex.slice(3, 5), 16)
+  output[base + 2] = parseInt(hex.slice(5, 7), 16)
+  return output
+}
+
+function readStoredPaletteTail(): Uint8Array | undefined {
+  try {
+    const raw = localStorage.getItem(paletteTailKey)
+    if (!raw) return undefined
+    const arr = JSON.parse(raw)
+    if (Array.isArray(arr) && arr.length === 22) return Uint8Array.from(arr)
+  } catch {
+    // Ignore storage errors
+  }
+  return undefined
+}
+
+export async function applyStaticColor(device: HIDDevice, effect: number, hex: string) {
+  const config = await readConfig(device)
+  const pal = await readBlock(device, 0x49)
+  if (pal.length === 512) {
+    try {
+      localStorage.setItem(paletteTailKey, JSON.stringify(Array.from(pal.slice(490))))
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  const nextPal = patchPaletteColor(pal, effect, hex, readStoredPaletteTail())
+  await writeBlock(device, 9, 0, nextPal)
+  const check = await readBlock(device, 0x49)
+  const expected = isWired(device) ? 512 : 490
+  if (check.length !== expected || check.some((v, i) => v !== nextPal[i])) {
+    throw new Error('Static color readback differs.')
+  }
+  return applyConfig(device, {
+    9: 0,
+    10: effect,
+    8: config[8] & 0xf0,
+    [57 + 2 * effect]: config[57 + 2 * effect] & 0xf0,
+  })
 }
 

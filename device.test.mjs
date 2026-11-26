@@ -57,3 +57,13 @@ test('USB-C frames preserve the feature report layout', async () => {
   assert.equal(packet.length, 519)
   assert.deepEqual(Array.from(packet.slice(0, 7)), [0x83, 1, 0, 1, 0, 0, 2])
 })
+
+test('static palette patching updates RGB at effect offset and preserves tail', async () => {
+  const {patchPaletteColor} = await import('./settings.ts')
+  const base = new Uint8Array(490)
+  const tail = Uint8Array.from({length: 22}, (_, i) => i + 1)
+  const next = patchPaletteColor(base, 1, '#ff6900', tail)
+  assert.equal(next.length, 512)
+  assert.deepEqual(Array.from(next.slice(21, 24)), [0xff, 0x69, 0x00])
+  assert.deepEqual(Array.from(next.slice(490)), Array.from(tail))
+})

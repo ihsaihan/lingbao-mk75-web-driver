@@ -937,6 +937,32 @@
     box-shadow: var(--shadow-sm);
   }
 
+  .static-color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .static-color-picker {
+    width: 36px;
+    height: 34px;
+    padding: 2px;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .static-color-row input[type='text'] {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .static-color-row button {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    font-size: var(--text-xs);
+  }
+
   /* Header Color Variant Picker */
   .variant-picker {
     display: inline-flex;

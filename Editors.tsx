@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useRef, useState, type CSSProperties} from 'react'
-import {applyConfig, bindMacro, isWired, readBlock, readConfig, remap, saveTextMacro} from './settings'
+import {applyConfig, applyStaticColor, bindMacro, isWired, readBlock, readConfig, remap, saveTextMacro} from './settings'
 
 export interface EditorsProps {
   device?: HIDDevice
@@ -92,6 +92,8 @@ const SIDE_COLOR_SWATCHES = [
   {value: 7, label: 'Off', hex: '#2b2e33'},
 ] as const
 
+const STATIC_PRESETS = ['#ff4d4f', '#ff6900', '#f39d09', '#2fcb64', '#06b6d4', '#3b82f6', '#a855f7', '#ffffff'] as const
+
 const labels: Record<number, string[]> = {
   5: ['Per-effect', 'Global'],
   16: ['Unlocked', 'Locked'],
@@ -154,6 +156,7 @@ export function Editors({device, section, selectedCell, onSelectCell, onLighting
   const [message, setMessage] = useState('')
   const [lightingTab, setLightingTab] = useState<LightingTab>('backlight')
   const [effectPage, setEffectPage] = useState(0)
+  const [staticHex, setStaticHex] = useState('#ff6900')
   const [layer, setLayer] = useState(0)
   const [map, setMap] = useState<{layer: number; bytes: Uint8Array}>()
   const [keymapPage, setKeymapPage] = useState(0)
@@ -661,6 +664,64 @@ export function Editors({device, section, selectedCell, onSelectCell, onLighting
           )}
 
           {activeOptions.map(renderHardwareControl)}
+
+          {section === 'Lighting' && lightingTab === 'backlight' && (
+            <div className="control-block">
+              <div className="control-head">
+                <span>Static color</span>
+                <span className="control-value">{staticHex.toUpperCase()}</span>
+              </div>
+              <div className="swatch-row" role="group" aria-label="Static color presets">
+                {STATIC_PRESETS.map(preset => (
+                  <button
+                    key={preset}
+                    type="button"
+                    className="swatch-btn"
+                    disabled={!config || !canUse}
+                    aria-pressed={staticHex.toLowerCase() === preset}
+                    aria-label={preset}
+                    style={{'--swatch-color': preset} as CSSProperties}
+                    onClick={() => setStaticHex(preset)}
+                  />
+                ))}
+              </div>
+              <div className="static-color-row">
+                <input
+                  type="color"
+                  className="static-color-picker"
+                  aria-label="Custom static color"
+                  disabled={!config || !canUse}
+                  value={/^#[0-9a-f]{6}$/i.test(staticHex) ? staticHex : '#ff6900'}
+                  onChange={e => setStaticHex(e.target.value)}
+                />
+                <input
+                  type="text"
+                  className="mono"
+                  maxLength={7}
+                  aria-label="Static color hex"
+                  disabled={!config || !canUse}
+                  value={staticHex}
+                  onChange={e => setStaticHex(e.target.value)}
+                />
+                <button
+                  type="button"
+                  disabled={!config || !canUse || !/^#[0-9a-f]{6}$/i.test(staticHex)}
+                  onClick={() => {
+                    const currentEffect = changes[10] ?? config?.[10] ?? 1
+                    const targetEffect = currentEffect >= 1 && currentEffect <= 17 ? currentEffect : 1
+                    void run(async () => {
+                      const nextConfig = await applyStaticColor(device!, targetEffect, staticHex)
+                      setConfig(nextConfig)
+                      setChanges({})
+                      setMessage(`Static color applied to ${EFFECT_NAMES[targetEffect] ?? 'Fixed On'}.`)
+                    })
+                  }}
+                >
+                  Apply color
+                </button>
+              </div>
+            </div>
+          )}
 
           {section === 'Profiles' && (
             <div className="editor-actions">
