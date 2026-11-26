@@ -387,7 +387,7 @@ function App() {
       <footer>
         <a
           className="footer-link"
-          href="https://github.com/ismailsaihan24-sudo/lingbao-mk75-web-driver"
+          href="https://github.com/ihsaihan/lingbao-mk75-web-driver"
           target="_blank"
           rel="noopener noreferrer"
         >
