@@ -301,9 +301,9 @@ export function Keyboard3D({
     })
   }, [isWired, connected])
 
-  const brightnessFactor = resolveBrightness(lighting?.brightness)
+  const brightnessFactor = connected ? resolveBrightness(lighting?.brightness) : 0
   const sideRgb = resolveSideColor(lighting?.sideColor)
-  const sideMode = lighting?.sideMode ?? 1
+  const sideMode = connected ? (lighting?.sideMode ?? 1) : 0
   const sideModeClass =
     sideMode === 0
       ? 'is-off'
@@ -313,12 +313,12 @@ export function Keyboard3D({
           ? 'is-spectrum'
           : 'is-static'
 
-  const effect = lighting?.effect ?? 11
+  const effect = connected ? (lighting?.effect ?? 11) : 0
   const staticColor = lighting?.staticColor && /^#[0-9a-f]{6}$/i.test(lighting.staticColor)
     ? lighting.staticColor
     : '#ff6900'
   const backlightMode =
-    effect === 0
+    !connected || effect === 0
       ? 'off'
       : effect === 1
         ? 'static'
@@ -329,9 +329,9 @@ export function Keyboard3D({
 
   const stageStyle = {
     '--kb-side-rgb': sideRgb,
-    '--kb-side-opacity': String(sideMode === 0 ? 0.12 : 0.95 * brightnessFactor),
+    '--kb-side-opacity': String(!connected || sideMode === 0 ? 0.12 : 0.95 * brightnessFactor),
     '--kb-backlight-rgb': staticColor,
-    '--kb-backlight-opacity': String(effect === 0 ? 0 : 0.55 * brightnessFactor),
+    '--kb-backlight-opacity': String(!connected || effect === 0 ? 0 : 0.55 * brightnessFactor),
     '--kb-backlight-speed': `${speedSec.toFixed(2)}s`,
   } as CSSProperties
 

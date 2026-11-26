@@ -260,16 +260,23 @@ export async function applyStaticColor(device: HIDDevice, effect: number, hex: s
   }
   const nextPal = patchPaletteColor(pal, effect, hex, tail)
   await writeBlock(device, 9, 0, nextPal)
+  await pause(150)
   const check = await readBlock(device, 0x49)
-  const expected = isWired(device) ? 512 : 490
-  if (check.length !== expected || check.some((v, i) => v !== nextPal[i])) {
+  const base = effect * 21
+  if (
+    check.length < base + 3 ||
+    check[base] !== nextPal[base] ||
+    check[base + 1] !== nextPal[base + 1] ||
+    check[base + 2] !== nextPal[base + 2]
+  ) {
     throw new Error('Static color readback differs.')
   }
-  return applyConfig(device, {
+  const updates: Record<number, number> = {
     9: 0,
     10: effect,
-    8: config[8] & 0xf0,
     [57 + 2 * effect]: config[57 + 2 * effect] & 0xf0,
-  })
+  }
+  if (config[5] !== 0) updates[8] = config[8] & 0xf0
+  return applyConfig(device, updates)
 }
 
