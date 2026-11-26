@@ -1,0 +1,436 @@
+/* ==========================================================================
+   MK75 Studio Design Tokens
+   Tier 1: Raw Palette, Typography, Spacing, Radius, Elevation, Motion
+   Tier 2: Semantic Tokens (Dark default, Light mode, System preference, Forced Colors)
+   Tier 3: Component Tokens
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     Tier 1: Raw Palette
+     ------------------------------------------------------------------------ */
+  --raw-neutral-950: #0f0f0f;
+  --raw-neutral-925: #121317;
+  --raw-neutral-900: #181818;
+  --raw-neutral-850: #1f1f1f;
+  --raw-neutral-800: #262629;
+  --raw-neutral-700: #35363d;
+  --raw-neutral-500: #7c808d;
+  --raw-neutral-400: #989ba6;
+  --raw-neutral-300: #c4c6ce;
+  --raw-neutral-150: #e3e5ec;
+  --raw-neutral-100: #edeef3;
+  --raw-neutral-50: #f6f7fa;
+  --raw-white: #ffffff;
+
+  /* Translucent Dark-Surface Borders */
+  --raw-white-alpha-05: rgba(255, 255, 255, 0.05);
+  --raw-white-alpha-08: rgba(255, 255, 255, 0.08);
+  --raw-white-alpha-12: rgba(255, 255, 255, 0.12);
+  --raw-white-alpha-16: rgba(255, 255, 255, 0.16);
+  --raw-white-alpha-20: rgba(255, 255, 255, 0.20);
+
+  /* Translucent Light-Surface Borders */
+  --raw-black-alpha-04: rgba(0, 0, 0, 0.04);
+  --raw-black-alpha-08: rgba(0, 0, 0, 0.08);
+  --raw-black-alpha-12: rgba(0, 0, 0, 0.12);
+  --raw-black-alpha-16: rgba(0, 0, 0, 0.16);
+
+  /* Peripheral Accent & Status Palette */
+  --raw-orange-500: #ff6900;
+  --raw-orange-400: #ff8533;
+  --raw-orange-600: #b84400;
+  --raw-orange-700: #9a3800;
+
+  --raw-green-500: #2fcb64;
+  --raw-green-700: #147a38;
+  --raw-amber-500: #f39d09;
+  --raw-amber-700: #9a5b00;
+  --raw-red-500: #ff4d4f;
+  --raw-red-700: #c41d24;
+  --raw-blue-500: #3b82f6;
+  --raw-blue-700: #1d4ed8;
+
+  /* ------------------------------------------------------------------------
+     Tier 1: Typography
+     ------------------------------------------------------------------------ */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.8125rem;    /* 13px */
+  --text-base: 0.875rem;   /* 14px */
+  --text-md: 0.9375rem;    /* 15px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: clamp(1.625rem, 3.2vw, 2.375rem);
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+
+  --tracking-tight: -0.03em;
+  --tracking-wide: 0.12em;
+
+  /* ------------------------------------------------------------------------
+     Tier 1: Spacing
+     ------------------------------------------------------------------------ */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* ------------------------------------------------------------------------
+     Tier 1: Radius
+     ------------------------------------------------------------------------ */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+
+  /* ------------------------------------------------------------------------
+     Tier 1: Motion
+     ------------------------------------------------------------------------ */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 140ms;
+  --duration-normal: 220ms;
+  --duration-slow: 320ms;
+}
+
+/* ==========================================================================
+   Tier 2: Semantic Tokens — Dark Theme (Default & html.dark)
+   ========================================================================== */
+:root,
+html.dark {
+  color-scheme: dark;
+
+  --bg-canvas: var(--raw-neutral-950);
+  --bg-surface: var(--raw-neutral-900);
+  --bg-elevated: var(--raw-neutral-850);
+  --bg-sunken: var(--raw-neutral-925);
+  --bg-header: rgba(15, 15, 15, 0.78);
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.10);
+
+  --text-primary: #f5f5f7;
+  --text-secondary: var(--raw-neutral-300);
+  --text-muted: var(--raw-neutral-400);
+  --text-inverse: #0f0f0f;
+
+  --border-subtle: var(--raw-white-alpha-08);
+  --border-default: var(--raw-white-alpha-12);
+  --border-strong: var(--raw-white-alpha-20);
+  --border-focus: var(--raw-orange-500);
+
+  --accent: var(--raw-orange-500);
+  --accent-hover: var(--raw-orange-400);
+  --accent-subtle: rgba(255, 105, 0, 0.14);
+  --accent-border: rgba(255, 105, 0, 0.38);
+  --accent-text-on: #0f0f0f;
+
+  --status-success: var(--raw-green-500);
+  --status-success-bg: rgba(47, 203, 100, 0.14);
+  --status-success-border: rgba(47, 203, 100, 0.36);
+
+  --status-warning: var(--raw-amber-500);
+  --status-warning-bg: rgba(243, 157, 9, 0.14);
+  --status-warning-border: rgba(243, 157, 9, 0.36);
+
+  --status-danger: var(--raw-red-500);
+  --status-danger-bg: rgba(255, 77, 79, 0.14);
+  --status-danger-border: rgba(255, 77, 79, 0.38);
+
+  --status-info: var(--raw-blue-500);
+  --status-info-bg: rgba(59, 130, 246, 0.14);
+  --status-info-border: rgba(59, 130, 246, 0.36);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.62);
+
+  accent-color: var(--accent);
+  scrollbar-color: var(--raw-white-alpha-20) transparent;
+}
+
+/* ==========================================================================
+   Tier 2: Semantic Tokens — Light Theme (html.light & OS Preference)
+   ========================================================================== */
+html.light {
+  color-scheme: light;
+
+  --bg-canvas: var(--raw-neutral-100);
+  --bg-surface: var(--raw-white);
+  --bg-elevated: var(--raw-neutral-50);
+  --bg-sunken: var(--raw-neutral-150);
+  --bg-header: rgba(237, 238, 243, 0.82);
+  --bg-hover: rgba(0, 0, 0, 0.045);
+  --bg-active: rgba(0, 0, 0, 0.08);
+
+  --text-primary: #111318;
+  --text-secondary: #3c404b;
+  --text-muted: #555a68;
+  --text-inverse: #ffffff;
+
+  --border-subtle: var(--raw-black-alpha-08);
+  --border-default: var(--raw-black-alpha-12);
+  --border-strong: var(--raw-black-alpha-16);
+  --border-focus: var(--raw-orange-600);
+
+  --accent: var(--raw-orange-600);
+  --accent-hover: var(--raw-orange-700);
+  --accent-subtle: rgba(184, 68, 0, 0.10);
+  --accent-border: rgba(184, 68, 0, 0.32);
+  --accent-text-on: #ffffff;
+
+  --status-success: var(--raw-green-700);
+  --status-success-bg: rgba(20, 122, 56, 0.10);
+  --status-success-border: rgba(20, 122, 56, 0.30);
+
+  --status-warning: var(--raw-amber-700);
+  --status-warning-bg: rgba(154, 91, 0, 0.10);
+  --status-warning-border: rgba(154, 91, 0, 0.30);
+
+  --status-danger: var(--raw-red-700);
+  --status-danger-bg: rgba(196, 29, 36, 0.09);
+  --status-danger-border: rgba(196, 29, 36, 0.32);
+
+  --status-info: var(--raw-blue-700);
+  --status-info-bg: rgba(29, 78, 216, 0.09);
+  --status-info-border: rgba(29, 78, 216, 0.30);
+
+  --shadow-sm: 0 1px 2px rgba(15, 18, 24, 0.06);
+  --shadow-md: 0 6px 20px rgba(15, 18, 24, 0.08);
+  --shadow-lg: 0 16px 36px rgba(15, 18, 24, 0.12);
+
+  accent-color: var(--accent);
+  scrollbar-color: var(--raw-black-alpha-16) transparent;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not(.dark):not(.light) {
+    color-scheme: light;
+
+    --bg-canvas: var(--raw-neutral-100);
+    --bg-surface: var(--raw-white);
+    --bg-elevated: var(--raw-neutral-50);
+    --bg-sunken: var(--raw-neutral-150);
+    --bg-header: rgba(237, 238, 243, 0.82);
+    --bg-hover: rgba(0, 0, 0, 0.045);
+    --bg-active: rgba(0, 0, 0, 0.08);
+
+    --text-primary: #111318;
+    --text-secondary: #3c404b;
+    --text-muted: #555a68;
+    --text-inverse: #ffffff;
+
+    --border-subtle: var(--raw-black-alpha-08);
+    --border-default: var(--raw-black-alpha-12);
+    --border-strong: var(--raw-black-alpha-16);
+    --border-focus: var(--raw-orange-600);
+
+    --accent: var(--raw-orange-600);
+    --accent-hover: var(--raw-orange-700);
+    --accent-subtle: rgba(184, 68, 0, 0.10);
+    --accent-border: rgba(184, 68, 0, 0.32);
+    --accent-text-on: #ffffff;
+
+    --status-success: var(--raw-green-700);
+    --status-success-bg: rgba(20, 122, 56, 0.10);
+    --status-success-border: rgba(20, 122, 56, 0.30);
+
+    --status-warning: var(--raw-amber-700);
+    --status-warning-bg: rgba(154, 91, 0, 0.10);
+    --status-warning-border: rgba(154, 91, 0, 0.30);
+
+    --status-danger: var(--raw-red-700);
+    --status-danger-bg: rgba(196, 29, 36, 0.09);
+    --status-danger-border: rgba(196, 29, 36, 0.32);
+
+    --status-info: var(--raw-blue-700);
+    --status-info-bg: rgba(29, 78, 216, 0.09);
+    --status-info-border: rgba(29, 78, 216, 0.30);
+
+    --shadow-sm: 0 1px 2px rgba(15, 18, 24, 0.06);
+    --shadow-md: 0 6px 20px rgba(15, 18, 24, 0.08);
+    --shadow-lg: 0 16px 36px rgba(15, 18, 24, 0.12);
+
+    accent-color: var(--accent);
+    scrollbar-color: var(--raw-black-alpha-16) transparent;
+  }
+}
+
+/* ==========================================================================
+   Tier 3: Component Tokens
+   ========================================================================== */
+:root,
+html.dark {
+  /* Buttons */
+  --btn-primary-bg: #f5f5f7;
+  --btn-primary-bg-hover: #ffffff;
+  --btn-primary-text: #0f0f0f;
+  --btn-primary-border: transparent;
+
+  --btn-secondary-bg: var(--bg-elevated);
+  --btn-secondary-bg-hover: #28282c;
+  --btn-secondary-text: var(--text-primary);
+  --btn-secondary-border: var(--border-default);
+
+  --btn-ghost-bg: transparent;
+  --btn-ghost-bg-hover: var(--bg-hover);
+  --btn-ghost-text: var(--text-secondary);
+  --btn-ghost-border: transparent;
+
+  /* Panels */
+  --panel-bg: var(--bg-surface);
+  --panel-border: var(--border-subtle);
+  --panel-shadow: var(--shadow-sm);
+  --panel-radius: var(--radius-lg);
+  --panel-padding: var(--space-5);
+
+  /* Sidebar */
+  --sidebar-width: 226px;
+  --sidebar-bg: #131315;
+  --sidebar-border: var(--border-subtle);
+  --sidebar-item-bg: transparent;
+  --sidebar-item-hover-bg: var(--bg-hover);
+  --sidebar-item-active-bg: var(--bg-elevated);
+  --sidebar-item-active-text: var(--text-primary);
+  --sidebar-item-active-border: var(--border-strong);
+
+  /* Inputs & Selects */
+  --input-bg: var(--bg-elevated);
+  --input-border: var(--border-default);
+  --input-border-hover: var(--border-strong);
+  --input-border-focus: var(--border-focus);
+  --input-text: var(--text-primary);
+  --input-placeholder: var(--text-muted);
+
+  /* Hardware Stage (Always sleek dark showcase) */
+  --stage-bg: var(--raw-neutral-925);
+  --stage-border: var(--raw-white-alpha-08);
+  --stage-spotlight: radial-gradient(
+    ellipse 78% 68% at 50% 48%,
+    rgba(255, 105, 0, 0.10) 0%,
+    rgba(255, 255, 255, 0.04) 42%,
+    transparent 74%
+  );
+  --stage-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+html.light {
+  --btn-primary-bg: #111318;
+  --btn-primary-bg-hover: #242833;
+  --btn-primary-text: #ffffff;
+  --btn-primary-border: transparent;
+
+  --btn-secondary-bg: var(--bg-surface);
+  --btn-secondary-bg-hover: var(--bg-elevated);
+  --btn-secondary-text: var(--text-primary);
+  --btn-secondary-border: var(--border-default);
+
+  --sidebar-bg: #f6f7fa;
+  --sidebar-item-active-bg: var(--raw-white);
+  --sidebar-item-active-border: var(--border-strong);
+
+  --input-bg: var(--raw-white);
+
+  --stage-bg: #e8eaef;
+  --stage-border: var(--raw-black-alpha-12);
+  --stage-spotlight: radial-gradient(
+    ellipse 78% 68% at 50% 48%,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(184, 68, 0, 0.05) 48%,
+    transparent 78%
+  );
+  --stage-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 24px rgba(15, 18, 24, 0.08);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not(.dark):not(.light) {
+    --btn-primary-bg: #111318;
+    --btn-primary-bg-hover: #242833;
+    --btn-primary-text: #ffffff;
+    --btn-primary-border: transparent;
+
+    --btn-secondary-bg: var(--bg-surface);
+    --btn-secondary-bg-hover: var(--bg-elevated);
+    --btn-secondary-text: var(--text-primary);
+    --btn-secondary-border: var(--border-default);
+
+    --sidebar-bg: #f6f7fa;
+    --sidebar-item-active-bg: var(--raw-white);
+    --sidebar-item-active-border: var(--border-strong);
+
+    --input-bg: var(--raw-white);
+
+    --stage-bg: #e8eaef;
+    --stage-border: var(--raw-black-alpha-12);
+    --stage-spotlight: radial-gradient(
+      ellipse 78% 68% at 50% 48%,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(184, 68, 0, 0.05) 48%,
+      transparent 78%
+    );
+    --stage-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 24px rgba(15, 18, 24, 0.08);
+  }
+}
+
+/* ==========================================================================
+   Forced Colors (Windows High Contrast) Fallbacks
+   ========================================================================== */
+@media (forced-colors: active) {
+  :root,
+  html.dark,
+  html.light {
+    --bg-canvas: Canvas;
+    --bg-surface: Canvas;
+    --bg-elevated: Canvas;
+    --bg-sunken: Canvas;
+    --bg-header: Canvas;
+
+    --text-primary: CanvasText;
+    --text-secondary: CanvasText;
+    --text-muted: GrayText;
+
+    --border-subtle: ButtonText;
+    --border-default: ButtonText;
+    --border-strong: Highlight;
+    --border-focus: Highlight;
+
+    --accent: Highlight;
+    --accent-hover: Highlight;
+    --accent-text-on: HighlightText;
+
+    --btn-primary-bg: Highlight;
+    --btn-primary-bg-hover: Highlight;
+    --btn-primary-text: HighlightText;
+    --btn-primary-border: ButtonText;
+
+    --btn-secondary-bg: ButtonFace;
+    --btn-secondary-bg-hover: ButtonFace;
+    --btn-secondary-text: ButtonText;
+    --btn-secondary-border: ButtonText;
+
+    --sidebar-bg: Canvas;
+    --sidebar-item-active-bg: Highlight;
+    --sidebar-item-active-text: HighlightText;
+    --sidebar-item-active-border: Highlight;
+
+    --input-bg: Field;
+    --input-text: FieldText;
+    --input-border: ButtonText;
+
+    --stage-bg: Canvas;
+    --stage-border: ButtonText;
+    --stage-spotlight: none;
+    --stage-shadow: none;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+  }
+}

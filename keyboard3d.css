@@ -1,0 +1,563 @@
+/* ==========================================================================
+   Lingbao MK75 — Top-View Hardware Keyboard Model (Single-Cutout Keycaps)
+   ========================================================================== */
+
+.kb-stage-wrap {
+  container-type: inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0 10px;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  --kb-u: clamp(13px, calc((100cqi - 32px) / 17.6), 46px);
+  --kb-gap: calc(var(--kb-u) * 0.08);
+  --kb-chassis-pad: calc(var(--kb-u) * 0.48);
+  --kb-side-rgb: #ff6900;
+  --kb-side-opacity: 0.85;
+  --kb-chassis-bg: linear-gradient(175deg, #23262b 0%, #191b1f 60%, #14161a 100%);
+  --kb-chassis-border: rgba(255, 255, 255, 0.11);
+  --kb-plate-bg: #0c0d10;
+  --kb-teal-face: linear-gradient(180deg, #689e95 0%, #568980 100%);
+  --kb-teal-edge: #3d635c;
+  --kb-teal-legend: #111e1c;
+  --kb-amber-face: linear-gradient(180deg, #e5a95e 0%, #d49448 100%);
+  --kb-amber-edge: #9d682a;
+  --kb-amber-legend: #231607;
+  --kb-dark-face: linear-gradient(180deg, #2d3036 0%, #23262b 100%);
+  --kb-dark-edge: #141619;
+  --kb-dark-legend: #dfe3ea;
+  --kb-knob-accent: #e5a95e;
+}
+
+/* Color Variant: Cream & Espresso */
+.kb-stage-wrap[data-variant='cream-white'] {
+  --kb-chassis-bg: linear-gradient(175deg, #e7e2d8 0%, #d8d2c6 65%, #cbc4b6 100%);
+  --kb-chassis-border: rgba(0, 0, 0, 0.14);
+  --kb-plate-bg: #b9b1a3;
+  --kb-teal-face: linear-gradient(180deg, #f4f1ea 0%, #e7e3d9 100%);
+  --kb-teal-edge: #c4bdb0;
+  --kb-teal-legend: #2e2a25;
+  --kb-amber-face: linear-gradient(180deg, #de703d 0%, #c85c2b 100%);
+  --kb-amber-edge: #8e3c18;
+  --kb-amber-legend: #fff9f5;
+  --kb-dark-face: linear-gradient(180deg, #5b4b41 0%, #483a32 100%);
+  --kb-dark-edge: #2f251f;
+  --kb-dark-legend: #f5f0e8;
+  --kb-knob-accent: #de703d;
+}
+
+/* Color Variant: Obsidian & Orange */
+.kb-stage-wrap[data-variant='obsidian'] {
+  --kb-chassis-bg: linear-gradient(175deg, #1b1d21 0%, #121317 65%, #0d0e11 100%);
+  --kb-chassis-border: rgba(255, 255, 255, 0.09);
+  --kb-plate-bg: #08090b;
+  --kb-teal-face: linear-gradient(180deg, #272a31 0%, #1f2228 100%);
+  --kb-teal-edge: #121418;
+  --kb-teal-legend: #d8dce4;
+  --kb-amber-face: linear-gradient(180deg, #f07324 0%, #d95d12 100%);
+  --kb-amber-edge: #963c07;
+  --kb-amber-legend: #ffffff;
+  --kb-dark-face: linear-gradient(180deg, #1b1d22 0%, #14161a 100%);
+  --kb-dark-edge: #0b0c0e;
+  --kb-dark-legend: #b9bec8;
+  --kb-knob-accent: #f07324;
+}
+
+/* --------------------------------------------------------------------------
+   Top-View Stage (No hover tilt, crisp depth)
+   -------------------------------------------------------------------------- */
+.kb-stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 1200px;
+  perspective-origin: 50% 42%;
+  padding: calc(var(--kb-u) * 0.35) 0 calc(var(--kb-u) * 0.45);
+  transform-style: preserve-3d;
+}
+
+.kb-board-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+}
+
+/* --------------------------------------------------------------------------
+   3D Chassis Geometry
+   -------------------------------------------------------------------------- */
+.kb-chassis {
+  position: relative;
+  width: fit-content;
+  padding: var(--kb-chassis-pad);
+  border-radius: calc(var(--kb-u) * 0.34);
+  background: var(--kb-chassis-bg);
+  border: 1px solid var(--kb-chassis-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 3px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(0, 0, 0, 0.18),
+    0 16px 36px rgba(0, 0, 0, 0.42);
+}
+
+/* Under-chassis desk shadow */
+.kb-chassis-shadow {
+  position: absolute;
+  inset: -4%;
+  border-radius: calc(var(--kb-u) * 0.45);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 72%);
+  transform: translateZ(calc(var(--kb-chassis-depth) * -1.15));
+  pointer-events: none;
+}
+
+/* 3D Extruded Chassis Walls */
+.kb-wall {
+  position: absolute;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.kb-wall-front {
+  left: calc(var(--kb-u) * 0.22);
+  right: calc(var(--kb-u) * 0.22);
+  bottom: 0;
+  height: var(--kb-chassis-depth);
+  background: linear-gradient(180deg, #1b1e24 0%, #0e1014 100%);
+  transform-origin: bottom center;
+  transform: rotateX(-90deg);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.kb-wall-back {
+  left: calc(var(--kb-u) * 0.22);
+  right: calc(var(--kb-u) * 0.22);
+  top: 0;
+  height: var(--kb-chassis-depth);
+  background: linear-gradient(180deg, #121418 0%, #1f2228 100%);
+  transform-origin: top center;
+  transform: rotateX(90deg);
+}
+
+.kb-wall-left {
+  top: calc(var(--kb-u) * 0.22);
+  bottom: calc(var(--kb-u) * 0.22);
+  left: 0;
+  width: var(--kb-chassis-depth);
+  background: linear-gradient(90deg, #101216 0%, #1d2026 100%);
+  transform-origin: center left;
+  transform: rotateY(-90deg);
+}
+
+.kb-wall-right {
+  top: calc(var(--kb-u) * 0.22);
+  bottom: calc(var(--kb-u) * 0.22);
+  right: 0;
+  width: var(--kb-chassis-depth);
+  background: linear-gradient(90deg, #1d2026 0%, #101216 100%);
+  transform-origin: center right;
+  transform: rotateY(90deg);
+}
+
+/* --------------------------------------------------------------------------
+   Side RGB Strips (Left & Right Chassis Accents)
+   -------------------------------------------------------------------------- */
+.kb-side-strip {
+  position: absolute;
+  top: 14%;
+  bottom: 14%;
+  width: calc(var(--kb-chassis-depth) * 0.34);
+  left: 33%;
+  border-radius: 9999px;
+  background: var(--kb-side-rgb);
+  opacity: var(--kb-side-opacity);
+  box-shadow:
+    0 0 12px var(--kb-side-rgb),
+    0 0 24px var(--kb-side-rgb);
+  transition: opacity 200ms ease, background 200ms ease, box-shadow 200ms ease;
+}
+
+.kb-side-strip.is-off {
+  opacity: 0.12;
+  background: #2b2e33;
+  box-shadow: none;
+}
+
+.kb-side-strip.is-breathe {
+  animation: kb-side-breathe 2.8s ease-in-out infinite;
+}
+
+.kb-side-strip.is-spectrum {
+  background: linear-gradient(180deg, #ff4d4f, #f39d09, #2fcb64, #3b82f6, #a855f7, #ff4d4f);
+  background-size: 100% 300%;
+  animation: kb-side-flow 4s linear infinite;
+  box-shadow: 0 0 14px rgba(120, 180, 255, 0.75);
+}
+
+/* Top-edge side diffuser glow visible from top/angled views */
+.kb-side-bezel-glow {
+  position: absolute;
+  top: 14%;
+  bottom: 14%;
+  width: 3px;
+  border-radius: 9999px;
+  background: var(--kb-side-rgb);
+  opacity: calc(var(--kb-side-opacity) * 0.75);
+  box-shadow: 0 0 10px var(--kb-side-rgb);
+  pointer-events: none;
+}
+
+.kb-side-bezel-glow.left {
+  left: 3px;
+}
+
+.kb-side-bezel-glow.right {
+  right: 3px;
+}
+
+.kb-side-bezel-glow.is-off {
+  opacity: 0;
+  box-shadow: none;
+}
+
+.kb-side-bezel-glow.is-spectrum {
+  background: linear-gradient(180deg, #ff4d4f, #f39d09, #2fcb64, #3b82f6, #a855f7);
+  box-shadow: 0 0 10px rgba(120, 180, 255, 0.7);
+}
+
+/* --------------------------------------------------------------------------
+   Recessed Switch Plate & Matrix Rows
+   -------------------------------------------------------------------------- */
+.kb-plate {
+  position: relative;
+  box-sizing: content-box;
+  width: calc(var(--kb-u) * 16.5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--kb-gap);
+  padding: calc(var(--kb-u) * 0.12);
+  border-radius: calc(var(--kb-u) * 0.18);
+  background: var(--kb-plate-bg);
+  box-shadow:
+    inset 0 1px 4px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.kb-row {
+  display: flex;
+  align-items: center;
+  width: calc(var(--kb-u) * 16.5);
+  height: var(--kb-u);
+  transform-style: preserve-3d;
+}
+
+.kb-spacer {
+  flex: 0 0 auto;
+  width: calc(var(--kb-u) * var(--u, 0.5));
+  height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   3D Sculpted Keycaps
+   -------------------------------------------------------------------------- */
+.kb-key {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--kb-u) * var(--u, 1));
+  height: var(--kb-u);
+  padding: calc(var(--kb-u) * 0.045);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.kb-key:focus-visible .kb-key-cap {
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 4px #ff6900;
+}
+
+/* Single-Cutout Keycap Body (Realistic PBT Matte Finish) */
+.kb-key-cap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--kb-u) * 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(var(--kb-u) * 0.08);
+  background: var(--kb-face);
+  color: var(--kb-legend);
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 0 var(--kb-skirt),
+    0 2px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 70ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 70ms ease;
+  overflow: hidden;
+}
+
+.kb-key-legend {
+  font-family: var(--font-sans, 'Inter', system-ui, sans-serif);
+  font-size: calc(var(--kb-u) * 0.23);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.kb-key-legend.is-sm {
+  font-size: calc(var(--kb-u) * 0.18);
+  font-weight: 600;
+}
+
+/* Colorways */
+.kb-key.tone-teal {
+  --kb-face: var(--kb-teal-face);
+  --kb-skirt: var(--kb-teal-edge);
+  --kb-legend: var(--kb-teal-legend);
+}
+
+.kb-key.tone-amber {
+  --kb-face: var(--kb-amber-face);
+  --kb-skirt: var(--kb-amber-edge);
+  --kb-legend: var(--kb-amber-legend);
+}
+
+.kb-key.tone-dark {
+  --kb-face: var(--kb-dark-face);
+  --kb-skirt: var(--kb-dark-edge);
+  --kb-legend: var(--kb-dark-legend);
+}
+
+/* Key Press Depression (No hover animation) */
+.kb-key.is-pressed .kb-key-cap,
+.kb-key:active .kb-key-cap {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 1px 1px rgba(0, 0, 0, 0.3);
+}
+
+/* Selected Cell Highlight Ring */
+.kb-key.is-selected .kb-key-cap {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -2px 0 var(--kb-skirt),
+    0 0 0 2px var(--kb-knob-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Row 0: Mode Switch Badge & 3D Knurled Rotary Knob
+   -------------------------------------------------------------------------- */
+.kb-controls-cluster {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--kb-u) * 0.125);
+  width: calc(var(--kb-u) * 2.25);
+  height: var(--kb-u);
+  padding: 0 calc(var(--kb-u) * 0.04);
+  transform-style: preserve-3d;
+}
+
+.kb-mode-badge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: calc(var(--kb-u) * 1.0);
+  height: calc(var(--kb-u) * 0.86);
+  border-radius: calc(var(--kb-u) * 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, #1d2026 0%, #121418 100%);
+  color: #c4c6ce;
+  padding: 2px 3px;
+  cursor: pointer;
+  transform: translateZ(calc(var(--kb-key-z) * 0.45));
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.8),
+    0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.kb-mode-badge:focus-visible {
+  outline: 2px solid #ff6900;
+  outline-offset: 2px;
+}
+
+.kb-mode-led {
+  width: calc(var(--kb-u) * 0.14);
+  height: calc(var(--kb-u) * 0.14);
+  border-radius: 9999px;
+  background: #2fcb64;
+  box-shadow: 0 0 6px #2fcb64;
+}
+
+.kb-mode-led.is-usb {
+  background: #ff6900;
+  box-shadow: 0 0 6px #ff6900;
+}
+
+.kb-mode-led.is-bt {
+  background: #3b82f6;
+  box-shadow: 0 0 6px #3b82f6;
+}
+
+.kb-mode-led.is-off {
+  background: #4b505a;
+  box-shadow: none;
+}
+
+.kb-mode-labels {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: calc(var(--kb-u) * 0.14);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.kb-mode-labels span {
+  opacity: 0.4;
+}
+
+.kb-mode-labels span.is-active {
+  opacity: 1;
+  color: #ffffff;
+}
+
+/* 3D Knurled Rotary Knob */
+.kb-knob-wrap {
+  position: relative;
+  width: calc(var(--kb-u) * 0.96);
+  height: calc(var(--kb-u) * 0.96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.kb-knob-btn {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: none;
+  padding: 0;
+  border-radius: 9999px;
+  background: transparent;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--kb-key-z) * 1.15));
+  transition: transform 140ms ease;
+}
+
+.kb-knob-btn:active,
+.kb-knob-btn.is-pressed {
+  transform: translate3d(0, 1px, calc(var(--kb-key-z) * 0.95));
+}
+
+.kb-knob-btn:focus-visible {
+  outline: 2px solid #ff6900;
+  outline-offset: 3px;
+}
+
+.kb-knob-knurl {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    #3b3f47 0deg 6deg,
+    #181a1f 6deg 12deg
+  );
+  box-shadow:
+    0 calc(var(--kb-u) * 0.14) 0 #121418,
+    0 calc(var(--kb-u) * 0.2) calc(var(--kb-u) * 0.16) rgba(0, 0, 0, 0.7);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kb-knob-cap {
+  position: absolute;
+  inset: 14%;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #3a3e46 0%, #1d2025 70%, #14161a 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+  transform: translateZ(2px);
+}
+
+.kb-knob-notch {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 2.5px;
+  height: 24%;
+  margin-left: -1.25px;
+  border-radius: 2px;
+  background: #e7a85c;
+  box-shadow: 0 0 4px rgba(231, 168, 92, 0.7);
+}
+
+.kb-knob-feedback {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1.5px solid #e7a85c;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.kb-knob-btn.is-active .kb-knob-feedback {
+  opacity: 0.85;
+  box-shadow: 0 0 10px rgba(231, 168, 92, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   Animations & Reduced Motion
+   -------------------------------------------------------------------------- */
+@keyframes kb-side-breathe {
+  0%, 100% {
+    opacity: calc(var(--kb-side-opacity) * 0.3);
+  }
+  50% {
+    opacity: var(--kb-side-opacity);
+  }
+}
+
+@keyframes kb-side-flow {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 0% 300%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-board-3d,
+  .kb-key-cap,
+  .kb-knob-knurl,
+  .kb-side-strip {
+    transition: none !important;
+    animation: none !important;
+  }
+}
