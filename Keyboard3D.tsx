@@ -11,6 +11,8 @@ export interface Keyboard3DProps {
   lighting?: {
     effect?: number
     brightness?: number
+    speed?: number
+    staticColor?: string
     sideMode?: number
     sideColor?: number
   }
@@ -305,15 +307,32 @@ export function Keyboard3D({
   const sideModeClass =
     sideMode === 0
       ? 'is-off'
-      : sideMode === 2
+      : sideMode === 2 || sideMode === 4
         ? 'is-breathe'
-        : sideMode >= 3
+        : sideMode === 1
           ? 'is-spectrum'
           : 'is-static'
 
+  const effect = lighting?.effect ?? 11
+  const staticColor = lighting?.staticColor && /^#[0-9a-f]{6}$/i.test(lighting.staticColor)
+    ? lighting.staticColor
+    : '#ff6900'
+  const backlightMode =
+    effect === 0
+      ? 'off'
+      : effect === 1
+        ? 'static'
+        : effect === 2
+          ? 'breathe'
+          : 'spectrum'
+  const speedSec = Math.max(1.4, 5.2 - (lighting?.speed ?? 2) * 0.85)
+
   const stageStyle = {
     '--kb-side-rgb': sideRgb,
-    '--kb-side-opacity': String(sideMode === 0 ? 0.12 : 0.9 * brightnessFactor),
+    '--kb-side-opacity': String(sideMode === 0 ? 0.12 : 0.95 * brightnessFactor),
+    '--kb-backlight-rgb': staticColor,
+    '--kb-backlight-opacity': String(effect === 0 ? 0 : 0.55 * brightnessFactor),
+    '--kb-backlight-speed': `${speedSec.toFixed(2)}s`,
   } as CSSProperties
 
   return (
@@ -337,7 +356,7 @@ export function Keyboard3D({
             <div className={`kb-side-bezel-glow left ${sideModeClass}`} aria-hidden="true" />
             <div className={`kb-side-bezel-glow right ${sideModeClass}`} aria-hidden="true" />
 
-            <div className="kb-plate" role="group" aria-label="Lingbao MK75 75% keyboard">
+            <div className={`kb-plate is-bl-${backlightMode}`} role="group" aria-label="Lingbao MK75 75% keyboard">
               {MK75_ROWS.map((row, rowIndex) => (
                 <div key={rowIndex} className="kb-row">
                   {row.map((item, itemIndex) => {

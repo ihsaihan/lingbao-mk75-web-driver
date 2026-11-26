@@ -200,35 +200,46 @@
   box-shadow: 0 0 14px rgba(120, 180, 255, 0.75);
 }
 
-/* Top-edge side diffuser glow visible from top/angled views */
+/* Top-edge side diffuser glow visible in Top View */
 .kb-side-bezel-glow {
   position: absolute;
-  top: 14%;
-  bottom: 14%;
-  width: 3px;
+  top: 12%;
+  bottom: 12%;
+  width: 5px;
   border-radius: 9999px;
   background: var(--kb-side-rgb);
-  opacity: calc(var(--kb-side-opacity) * 0.75);
-  box-shadow: 0 0 10px var(--kb-side-rgb);
+  opacity: var(--kb-side-opacity);
+  box-shadow:
+    0 0 10px var(--kb-side-rgb),
+    0 0 20px var(--kb-side-rgb);
   pointer-events: none;
+  z-index: 3;
+  transition: opacity 180ms ease, background 180ms ease, box-shadow 180ms ease;
 }
 
 .kb-side-bezel-glow.left {
-  left: 3px;
+  left: 4px;
 }
 
 .kb-side-bezel-glow.right {
-  right: 3px;
+  right: 4px;
 }
 
 .kb-side-bezel-glow.is-off {
-  opacity: 0;
+  opacity: 0.12;
+  background: #2b2e33;
   box-shadow: none;
 }
 
+.kb-side-bezel-glow.is-breathe {
+  animation: kb-side-breathe var(--kb-backlight-speed, 2.8s) ease-in-out infinite;
+}
+
 .kb-side-bezel-glow.is-spectrum {
-  background: linear-gradient(180deg, #ff4d4f, #f39d09, #2fcb64, #3b82f6, #a855f7);
-  box-shadow: 0 0 10px rgba(120, 180, 255, 0.7);
+  background: linear-gradient(180deg, #ff4d4f, #f39d09, #2fcb64, #06b6d4, #3b82f6, #a855f7, #ff4d4f);
+  background-size: 100% 300%;
+  animation: kb-side-flow var(--kb-backlight-speed, 3.6s) linear infinite;
+  box-shadow: 0 0 12px rgba(120, 180, 255, 0.8);
 }
 
 /* --------------------------------------------------------------------------
@@ -247,6 +258,36 @@
   box-shadow:
     inset 0 1px 4px rgba(0, 0, 0, 0.65),
     0 1px 0 rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+.kb-plate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--kb-backlight-opacity, 0);
+  transition: opacity 200ms ease, background 200ms ease;
+}
+
+.kb-plate.is-bl-off::before {
+  opacity: 0;
+}
+
+.kb-plate.is-bl-static::before {
+  background: var(--kb-backlight-rgb, #ff6900);
+}
+
+.kb-plate.is-bl-breathe::before {
+  background: var(--kb-backlight-rgb, #ff6900);
+  animation: kb-bl-breathe var(--kb-backlight-speed, 3s) ease-in-out infinite;
+}
+
+.kb-plate.is-bl-spectrum::before {
+  background: linear-gradient(115deg, #ff4d4f, #f39d09, #2fcb64, #06b6d4, #3b82f6, #a855f7, #ff4d4f);
+  background-size: 260% 260%;
+  animation: kb-bl-flow var(--kb-backlight-speed, 4s) linear infinite;
 }
 
 .kb-row {
@@ -549,6 +590,24 @@
   }
   100% {
     background-position: 0% 300%;
+  }
+}
+
+@keyframes kb-bl-breathe {
+  0%, 100% {
+    opacity: calc(var(--kb-backlight-opacity, 0.5) * 0.25);
+  }
+  50% {
+    opacity: var(--kb-backlight-opacity, 0.5);
+  }
+}
+
+@keyframes kb-bl-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 260% 50%;
   }
 }
 

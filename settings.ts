@@ -240,14 +240,25 @@ function readStoredPaletteTail(): Uint8Array | undefined {
 export async function applyStaticColor(device: HIDDevice, effect: number, hex: string) {
   const config = await readConfig(device)
   const pal = await readBlock(device, 0x49)
+  let tail = readStoredPaletteTail()
   if (pal.length === 512) {
     try {
       localStorage.setItem(paletteTailKey, JSON.stringify(Array.from(pal.slice(490))))
     } catch {
       // Ignore storage errors
     }
+  } else if (pal.length === 490 && !tail) {
+    const psd = await readBlock(device, 0x05)
+    if (psd.length === 25) {
+      tail = Uint8Array.from([...psd.subarray(7, 25), 0x00, 0x10, 0x00, 0x00])
+      try {
+        localStorage.setItem(paletteTailKey, JSON.stringify(Array.from(tail)))
+      } catch {
+        // Ignore storage errors
+      }
+    }
   }
-  const nextPal = patchPaletteColor(pal, effect, hex, readStoredPaletteTail())
+  const nextPal = patchPaletteColor(pal, effect, hex, tail)
   await writeBlock(device, 9, 0, nextPal)
   const check = await readBlock(device, 0x49)
   const expected = isWired(device) ? 512 : 490

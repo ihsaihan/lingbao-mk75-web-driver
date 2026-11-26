@@ -9,6 +9,8 @@ export interface EditorsProps {
   onLightingPreview?: (preview: {
     effect?: number
     brightness?: number
+    speed?: number
+    staticColor?: string
     sideMode?: number
     sideColor?: number
   }) => void
@@ -174,10 +176,12 @@ export function Editors({device, section, selectedCell, onSelectCell, onLighting
     previewRef.current?.({
       effect: changes[10] ?? config?.[10],
       brightness: changes[6] ?? config?.[6],
+      speed: changes[7] ?? config?.[7],
+      staticColor: staticHex,
       sideMode: changes[18] ?? config?.[18],
       sideColor: changes[19] ?? config?.[19],
     })
-  }, [config, changes])
+  }, [config, changes, staticHex])
 
   const syncSection = useCallback(async (isCancelled?: () => boolean) => {
     if (!device || !device.opened) return
